@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca junto al Fuego</title>
+    
+    <!-- Fuentes de Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300;400;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Variables de Color y Ambiente --- */
+        :root {
+            --bg-dark: #2D1B15;       
+            --bg-panel: #3E2723;      
+            --bg-card: #4E342E;       
+            --paper: #F5E6D3;         
+            --paper-dark: #D7CCC8;    
+            --text-main: #3E2723;     
+            --text-light: #EFEBE9;    
+            --accent-fire: #FF7043;   
+            --accent-gold: #FFCA28;   
+            --danger: #D32F2F;        /* Rojo intenso para borrar */
+            --danger-soft: #ef9a9a;   /* Rojo suave */
+            --shadow-soft: 0 4px 6px rgba(0,0,0,0.3);
+            --glow: 0 0 15px rgba(255, 112, 67, 0.2);
+        }
+
+        /* --- Reset y Base --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 90% 90%, #4E342E 0%, var(--bg-dark) 60%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            transition: all 0.3s ease;
+        }
+
+        /* --- Layout Principal --- */
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            min-height: 100vh;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        /* --- Sidebar (Tópicos) --- */
+        aside {
+            background-color: var(--bg-panel);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid #5D4037;
+            display: flex;
+            flex-direction: column;
+            height: fit-content;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+            margin-bottom: 30px;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            border-bottom: 1px solid #5D4037;
+            padding-bottom: 15px;
+        }
+
+        .topic-list {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .topic-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #D7CCC8;
+        }
+
+        .topic-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--paper);
+        }
+        
+        /* Mostrar botón de borrar al hacer hover */
+        .topic-item:hover .delete-topic-btn {
+            opacity: 1;
+        }
+
+        .topic-item.active {
+            background-color: var(--accent-fire);
+            color: var(--paper);
+            box-shadow: var(--glow);
+        }
+
+        .delete-topic-btn {
+            background: none;
+            border: none;
+            color: var(--danger-soft);
+            opacity: 0; /* Oculto por defecto */
+            transition: opacity 0.2s, color 0.2s;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+        }
+
+        .delete-topic-btn:hover {
+            color: var(--paper);
+            opacity: 1 !important;
+        }
+
+        .sidebar-actions {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-sidebar {
+            background-color: rgba(255,255,255,0.05);
+            border: 1px solid #5D4037;
+            color: var(--paper);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-sidebar:hover {
+            background-color: rgba(255,255,255,0.1);
+            border-color: var(--accent-gold);
+        }
+
+        .btn-add-book-main {
+            background-color: transparent;
+            border: 2px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .btn-add-book-main:hover {
+            background-color: var(--accent-gold);
+            color: var(--bg-dark);
+            box-shadow: var(--glow);
+        }
+
+        /* --- Contenido Principal --- */
+        main {
+            padding: 10px;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* --- Tarjeta de Libro --- */
+        .book-card {
+            background-color: var(--bg-card);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            border: 1px solid #5D4037;
+            cursor: pointer;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            border-color: var(--accent-gold);
+        }
+
+        .book-spine {
+            height: 12px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--bg-panel) 0%, var(--accent-fire) 100%);
+        }
+
+        .book-content {
+            padding: 20px;
+            background: linear-gradient(180deg, #4E342E 0%, #3E2723 100%);
+        }
+
+        .book-title {
+            color: var(--paper);
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+
+        .book-author {
+            color: #BCAAA4;
+            font-style: italic;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .book-topic {
+            display: inline-block;
+            background: rgba(0,0,0,0.3);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: var(--accent-gold);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-container {
+            background-color: rgba(0,0,0,0.5);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-fire), var(--accent-gold));
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #BCAAA4;
+            margin-top: 5px;
+        }
+
+        /* --- Modales --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(3px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background-color: var(--paper);
+            color: var(--text-main);
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 4px solid var(--bg-panel);
+        }
+
+        .modal-header {
+            background-color: var(--bg-panel);
+            color: var(--paper);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--accent-gold);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--paper);
+            font-size: 1.5rem;
+        }
+
+        .btn-delete-book {
+            background: rgba(211, 47, 47, 0.2);
+            border: 1px solid var(--danger);
+            color: var(--danger-soft);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-family: 'Lato', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-delete-book:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        /* Formularios */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: var(--bg-panel);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #A1887F;
+            border-radius: 4px;
+            background-color: #FFF8E1;
+            font-family: 'Lato', sans-serif;
+            color: var(--bg-dark);
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-fire);
+            box-shadow: 0 0 0 2px rgba(255, 112, 67, 0.2);
+        }
+
+        .btn-primary {
+            background-color: var(--bg-panel);
+            color: var(--paper);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            width: 100%;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--accent-gold);
+        }
+
+        /* --- Detalle del Libro --- */
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media(min-width: 600px) {
+            .detail-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .progress-section {
+            background: rgba(255,255,255,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #A1887F;
+        }
+
+        .notes-section {
+            border-left: 2px solid #A1887F;
+            padding-left: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        @media(min-width: 600px) {
+            .notes-section {
+                border-left: none;
+                border-top: 2px solid #A1887F;
+                padding-left: 0;
+                padding-top: 15px;
+            }
+        }
+
+        .notes-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 5px;
+        }
+        
+        .notes-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .notes-list::-webkit-scrollbar-track {
+            background: #D7CCC8; 
+        }
+        .notes-list::-webkit-scrollbar-thumb {
+            background: #8D6E63; 
+            border-radius: 3px;
+        }
+
+        .note-item {
+            background-color: #FFF;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        @media(min-width: 600px) {
+            .note-item {
+                margin-left: 15px;
+                border-left: 2px solid var(--accent-gold);
+            }
+        }
+
+        .note-date {
+            font-size: 0.75rem;
+            color: #8D6E63;
+            font-weight: bold;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--bg-panel);
+            color: var(--paper);
+            padding: 15px 25px;
+            border-radius: 6px;
+            border-left: 4px solid var(--accent-gold);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                padding: 10px;
+            }
+            aside {
+                flex-direction: row;
+                overflow-x: auto;
+                align-items: center;
+                padding: 10px;
+            }
+            .brand {
+                display: none; 
+            }
+            .topic-list {
+                display: flex;
+                flex-direction: row;
+            }
+            .topic-item {
+                margin-bottom: 0;
+                margin-right: 10px;
+                white-space: nowrap;
+            }
+            .sidebar-actions {
+                flex-direction: row;
+                margin-top: 0;
+                margin-left: auto;
+            }
+            .btn-sidebar span {
+                display: none; 
+            }
+            .btn-sidebar {
+                padding: 8px;
+            }
+            .delete-topic-btn {
+                opacity: 1; 
+                color: #8D6E63;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Sidebar -->
+    <aside>
+        <div class="brand">📚 Biblioteca</div>
+        
+        <ul class="topic-list" id="topicList">
+            <!-- Tópicos generados dinámicamente -->
+        </ul>
+
+        <div class="sidebar-actions">
+            <button class="btn-add-book-main" onclick="openAddBookModal()">+ Nuevo Libro</button>
+            <button class="btn-sidebar" onclick="openAddTopicModal()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Añadir Tópico</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+        <div class="header-section">
+            <h2 id="currentViewTitle">Todos los Libros</h2>
+        </div>
+        
+        <div id="booksGrid" class="books-grid">
+            <!-- Los libros se renderizarán aquí -->
+        </div>
+    </main>
+</div>
+
+<!-- Modal: Agregar Libro -->
+<div class="modal-overlay" id="addBookModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Añadir nuevo libro</h3>
+            <button class="close-modal" onclick="closeModal('addBookModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="addBookForm" onsubmit="handleNewBook(event)">
+                <div class="form-group">
+                    <label>Título del Libro</label>
+                    <input type="text" id="newTitle" class="form-control" required placeholder="Ej. El nombre del viento">
+                </div>
+                <div class="form-group">
+                    <label>Autor</label>
+                    <input type="text" id="newAuthor" class="form-control" required placeholder="Ej. Patrick Rothfuss">
+                </div>
+                <div class="form-group">
+                    <label>Tópico</label>
+                    <select id="newTopic" class="form-control">
+                        <!-- Opciones dinámicas -->
+                    </select>
+                </div>
+                <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label>Páginas Totales</label>
+                        <input type="number" id="newTotalPages" class="form-control" required min="1" placeholder="0">
+                    </div>
+                    <div>
+                        <label>Páginas Leídas</label>
+                        <input type="number" id="newReadPages" class="form-control" required min="0" value="0" placeholder="0">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Guardar en la Biblioteca</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Detalles del Libro -->
+<div class="modal-overlay" id="bookDetailModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="detailTitle">Título del Libro</h3>
+            <div class="header-actions">
+                <button class="btn-delete-book" onclick="deleteCurrentBook()">Eliminar Libro</button>
+                <button class="close-modal" onclick="closeModal('bookDetailModal')">&times;</button>
+            </div>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="detailBookId">
+            
+            <div class="detail-layout">
+                <!-- Columna Izquierda: Progreso -->
+                <div class="progress-section">
+                    <h4>Progreso de Lectura</h4>
+                    <p style="font-size: 0.9rem; margin-bottom: 10px; color: #5D4037;">Autor: <span id="detailAuthor"></span></p>
+                    
+                    <div style="margin: 20px 0;">
+                        <label style="font-size: 0.85rem; display:block; margin-bottom:5px;">Actualizar páginas leídas:</label>
+                        <input type="number" id="detailCurrentPage" class="form-control" style="padding: 8px;">
+                        <button class="btn-primary" style="margin-top: 10px; padding: 5px;" onclick="updateProgress()">Actualizar</button>
+                    </div>
+
+                    <div class="progress-container" style="height: 15px;">
+                        <div class="progress-bar" id="detailProgressBar"></div>
+                    </div>
+                    <div class="progress-text" style="margin-top: 10px; color: var(--bg-panel); font-weight: bold;">
+                        <span id="detailProgressText">0 / 0</span>
+                        <span id="detailPercent">0%</span>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Notas -->
+                <div class="notes-section">
+                    <h4>Notas de Lectura</h4>
+                    <p style="font-size: 0.8rem; color: #8D6E63; margin-bottom: 10px;">Tus pensamientos...</p>
+                    
+                    <div class="notes-list" id="notesList">
+                        <!-- Notas renderizadas aquí -->
+                    </div>
+
+                    <div style="background: #EFEBE9; padding: 10px; border-radius: 4px; margin-top: auto;">
+                        <textarea id="noteInput" class="form-control" rows="2" placeholder="Escribe tu nota..." style="border:none; background:transparent; padding:0; margin-bottom:5px;"></textarea>
+                        <div style="text-align: right;">
+                            <button class="btn-primary" style="width: auto; padding: 5px 15px; font-size: 0.8rem; background-color: var(--bg-panel);" onclick="addNote()">Agregar Nota</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Añadir Tópico -->
+<div class="modal-overlay" id="addTopicModal">
+    <div class="modal" style="max-width: 400px;">
+        <div class="modal-header">
+            <h3>Nuevo Tópico</h3>
+            <button class="close-modal" onclick="closeModal('addTopicModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Nombre del tópico</label>
+                <input type="text" id="newTopicName" class="form-control" placeholder="Ej. Poesía, Misterio..." autofocus>
+            </div>
+            <button class="btn-primary" onclick="createTopic()">Crear Tópico</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast">Mensaje aquí</div>
+
+<script>
+    // --- Estado de la Aplicación ---
+    
+    // Tópicos por defecto (Se ha eliminado 'General')
+    const defaultTopics = ['Ficción', 'Filosofía', 'Ciencia', 'Historia', 'Desarrollo Personal'];
+    
+    let topics = JSON.parse(localStorage.getItem('myTopics')) || [...defaultTopics];
+    let library = JSON.parse(localStorage.getItem('myCozyLibrary')) || [
+        {
+            id: '1',
+            title: 'El Hobbit',
+            author: 'J.R.R. Tolkien',
+            topic: 'Ficción',
+            totalPages: 310,
+            pagesRead: 45,
+            notes: [
+                { date: '2023-10-25', text: 'Empieza muy descriptivo, me gusta el ambiente.' }
+            ]
+        }
+    ];
+
+    let currentFilter = 'Todos';
+
+    // --- Funciones de Renderizado ---
+
+    function init() {
+        renderTopics();
+        renderTopicSelect();
+        renderLibrary();
+    }
+
+    function renderTopics() {
+        const list = document.getElementById('topicList');
+        list.innerHTML = '';
+
+        // Opción "Todos"
+        const liAll = document.createElement('li');
+        liAll.className = `topic-item ${currentFilter === 'Todos' ? 'active' : ''}`;
+        liAll.innerHTML = `<span>Todos</span>`;
+        liAll.onclick = () => filterBooks('Todos');
+        list.appendChild(liAll);
+
+        // Lista de tópicos dinámica
+        topics.forEach(topic => {
+            const li = document.createElement('li');
+            li.className = `topic-item ${currentFilter === topic ? 'active' : ''}`;
+            
+            // Contenido del tópico + botón borrar
+            li.innerHTML = `
+                <span>${topic}</span>
+                <button class="delete-topic-btn" onclick="deleteTopic(event, '${topic}')" title="Eliminar Tópico y sus libros">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+            `;
+            
+            // Evento de filtrar en el span (para no activarse al hacer clic en borrar)
+            const span = li.querySelector('span');
+            span.onclick = () => filterBooks(topic);
+            
+            list.appendChild(li);
+        });
+    }
+
+    function renderTopicSelect() {
+        const select = document.getElementById('newTopic');
+        select.innerHTML = '';
+        topics.forEach(topic => {
+            const option = document.createElement('option');
+            option.value = topic;
+            option.textContent = topic;
+            select.appendChild(option);
+        });
+    }
+
+    function renderLibrary() {
+        const grid = document.getElementById('booksGrid');
+        grid.innerHTML = '';
+
+        const filteredBooks = currentFilter === 'Todos' 
+            ? library 
+            : library.filter(book => book.topic === currentFilter);
+
+        document.getElementById('currentViewTitle').textContent = 
+            currentFilter === 'Todos' ? 'Todos los Libros' : `Libros: ${currentFilter}`;
+
+        if (filteredBooks.length === 0) {
+            grid.innerHTML = `
+                <div style="grid-column: 1/-1; text-align: center; color: #8D6E63; padding: 40px;">
+                    <p style="font-size: 1.2rem; margin-bottom: 10px;">Este estante está vacío.</p>
+                    <p>Añade un nuevo libro para empezar.</p>
+                </div>
+            `;
+            return;
+        }
+
+        filteredBooks.forEach(book => {
+            const percent = Math.min(100, Math.round((book.pagesRead / book.totalPages) * 100));
+            
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            card.onclick = () => openBookDetail(book.id);
+            
+            card.innerHTML = `
+                <div class="book-spine"></div>
+                <div class="book-content">
+                    <span class="book-topic">${book.topic}</span>
+                    <h3 class="book-title">${book.title}</h3>
+                    <p class="book-author">${book.author}</p>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar" style="width: ${percent}%"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>${book.pagesRead} / ${book.totalPages} págs</span>
+                        <span>${percent}%</span>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // --- Lógica de Modales ---
+
+    function openAddBookModal() {
+        document.getElementById('addBookForm').reset();
+        renderTopicSelect(); // Asegurar lista actualizada antes de abrir
+        document.getElementById('addBookModal').classList.add('open');
+    }
+
+    function openAddTopicModal() {
+        document.getElementById('newTopicName').value = '';
+        document.getElementById('addTopicModal').classList.add('open');
+        setTimeout(() => document.getElementById('newTopicName').focus(), 100);
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('open');
+    }
+
+    // --- Gestión de Tópicos ---
+
+    function createTopic() {
+        const input = document.getElementById('newTopicName');
+        const name = input.value.trim();
+
+        if (!name) {
+            showToast('Escribe un nombre para el tópico', true);
+            return;
+        }
+
+        if (topics.includes(name)) {
+            showToast('Ese tópico ya existe', true);
+            return;
+        }
+
+        topics.push(name);
+        saveData();
+        renderTopics();
+        
+        // IMPORTANTE: Actualizar el select del formulario de añadir libro inmediatamente
+        renderTopicSelect(); 
+        
+        closeModal('addTopicModal');
+        showToast(`Tópico "${name}" creado y disponible`);
+    }
+
+    function deleteTopic(event, topicName) {
+        event.stopPropagation(); 
+
+        if (!confirm(`¿Estás seguro de eliminar "${topicName}" y TODOS los libros dentro de él?`)) {
+            return;
+        }
+
+        // ELIMINACIÓN TOTAL: Filtrar para sacar los libros de ese tópico
+        library = library.filter(book => book.topic !== topicName);
+
+        // Eliminar tópico
+        topics = topics.filter(t => t !== topicName);
+
+        // Si estábamos filtrando por el tópico borrado, ir a Todos
+        if (currentFilter === topicName) {
+            currentFilter = 'Todos';
+        }
+
+        saveData();
+        renderTopics();
+        renderTopicSelect(); // Actualizar select en caso de que borre el que estaba seleccionado
+        renderLibrary();
+        showToast(`"${topicName}" eliminado junto a sus libros`);
+    }
+
+    // --- Gestión de Libros ---
+
+    function handleNewBook(e) {
+        e.preventDefault();
+        
+        const title = document.getElementById('newTitle').value;
+        const author = document.getElementById('newAuthor').value;
+        const topic = document.getElementById('newTopic').value;
+        const total = parseInt(document.getElementById('newTotalPages').value);
+        const read = parseInt(document.getElementById('newReadPages').value);
+
+        if (read > total) {
+            showToast('No puedes leer más páginas de las que tiene el libro', true);
+            return;
+        }
+
+        const newBook = {
+            id: Date.now().toString(),
+            title,
+            author,
+            topic,
+            totalPages: total,
+            pagesRead: read,
+            notes: []
+        };
+
+        library.unshift(newBook); 
+        saveData();
+        renderLibrary();
+        closeModal('addBookModal');
+        showToast('Libro añadido a la colección');
+    }
+
+    function filterBooks(topic) {
+        currentFilter = topic;
+        renderLibrary();
+        renderTopics(); // Para actualizar la clase active
+    }
+
+    function deleteCurrentBook() {
+        const id = document.getElementById('detailBookId').value;
+        if (!confirm('¿Realmente deseas eliminar este libro y todas sus notas? Esta acción no se puede deshacer.')) {
+            return;
+        }
+
+        library = library.filter(b => b.id !== id);
+        saveData();
+        closeModal('bookDetailModal');
+        renderLibrary();
+        showToast('Libro eliminado de la biblioteca');
+    }
+
+    // --- Gestión de Detalles y Notas ---
+
+    let currentOpenBookId = null;
+
+    function openBookDetail(id) {
+        const book = library.find(b => b.id === id);
+        if (!book) return;
+
+        currentOpenBookId = id;
+        
+        document.getElementById('detailTitle').textContent = book.title;
+        document.getElementById('detailAuthor').textContent = book.author;
+        document.getElementById('detailCurrentPage').value = book.pagesRead;
+        document.getElementById('detailBookId').value = id;
+        
+        updateDetailProgressUI(book);
+        renderNotes(book);
+
+        document.getElementById('bookDetailModal').classList.add('open');
+    }
+
+    function updateDetailProgressUI(book) {
+        const percent = Math.min(100, Math.round((book.pagesRead / book.totalPages) * 100));
+        document.getElementById('detailProgressBar').style.width = `${percent}%`;
+        document.getElementById('detailProgressText').textContent = `${book.pagesRead} / ${book.totalPages} págs`;
+        document.getElementById('detailPercent').textContent = `${percent}%`;
+    }
+
+    function updateProgress() {
+        const newPage = parseInt(document.getElementById('detailCurrentPage').value);
+        const bookIndex = library.findIndex(b => b.id === currentOpenBookId);
+        
+        if (bookIndex === -1) return;
+        
+        const book = library[bookIndex];
+
+        if (isNaN(newPage) || newPage < 0) {
+            showToast('Número de página inválido', true);
+            return;
+        }
+        if (newPage > book.totalPages) {
+            showToast(`El libro solo tiene ${book.totalPages} páginas`, true);
+            return;
+        }
+
+        book.pagesRead = newPage;
+        saveData();
+        updateDetailProgressUI(book);
+        renderLibrary(); // Actualizar grid en fondo
+        showToast('Progreso actualizado');
+    }
+
+    function renderNotes(book) {
+        const list = document.getElementById('notesList');
+        list.innerHTML = '';
+
+        if (book.notes.length === 0) {
+            list.innerHTML = '<p style="color:#A1887F; font-style:italic; font-size:0.9rem; text-align:center; margin-top:20px;">Sin notas aún.</p>';
+            return;
+        }
+
+        const sortedNotes = [...book.notes].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        sortedNotes.forEach(note => {
+            const dateObj = new Date(note.date);
+            const dateStr = dateObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            const noteEl = document.createElement('div');
+            noteEl.className = 'note-item';
+            noteEl.innerHTML = `
+                <span class="note-date">${dateStr}</span>
+                <p>${note.text}</p>
+            `;
+            list.appendChild(noteEl);
+        });
+    }
+
+    function addNote() {
+        const text = document.getElementById('noteInput').value.trim();
+        if (!text) return;
+
+        const bookIndex = library.findIndex(b => b.id === currentOpenBookId);
+        if (bookIndex === -1) return;
+
+        const newNote = {
+            date: new Date().toISOString(),
+            text: text
+        };
+
+        library[bookIndex].notes.push(newNote);
+        
+        document.getElementById('noteInput').value = '';
+        saveData();
+        renderNotes(library[bookIndex]);
+        showToast('Nota guardada');
+    }
+
+    // --- Utilidades ---
+
+    function saveData() {
+        localStorage.setItem('myCozyLibrary', JSON.stringify(library));
+        localStorage.setItem('myTopics', JSON.stringify(topics));
+    }
+
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.style.borderLeftColor = isError ? '#e57373' : '#FFCA28';
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // Cerrar modales al hacer clic fuera
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal-overlay')) {
+            event.target.classList.remove('open');
+        }
+    }
+
+    // Inicialización
+    init();
+
+</script>
+</body>
+</html>
